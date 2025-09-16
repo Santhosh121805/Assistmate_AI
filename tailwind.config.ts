@@ -13,7 +13,24 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        display: ['Bebas Neue', 'Montserrat', 'sans-serif'],
+        poppins: ['Poppins', 'sans-serif'],
+        montserrat: ['Montserrat', 'sans-serif'],
+      },
       colors: {
+        galaksi: {
+          deep: 'hsl(var(--galaksi-deep))',
+          mid: 'hsl(var(--galaksi-mid))',
+          accent1: 'hsl(var(--galaksi-accent-1))',
+          accent2: 'hsl(var(--galaksi-accent-2))',
+          card: 'hsl(var(--galaksi-card))',
+          glass: 'hsla(var(--galaksi-glass))',
+          muted: 'hsl(var(--galaksi-muted))',
+          white: 'hsl(var(--galaksi-white))',
+          shadow: 'hsla(var(--galaksi-shadow))',
+          focus: 'hsl(var(--galaksi-focus))',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -47,16 +64,17 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
-        },
+      },
+      backgroundImage: {
+        'gradient-primary': 'var(--gradient-primary)',
+        'gradient-card': 'var(--gradient-card)',
+        'gradient-glass': 'var(--gradient-glass)',
+      },
+      boxShadow: {
+        'neumorphic': 'var(--shadow-neumorphic)',
+        'elevated': 'var(--shadow-elevated)',
+        'soft': 'var(--shadow-soft)',
+        'inner': 'var(--shadow-inner)',
       },
       borderRadius: {
         lg: "var(--radius)",
