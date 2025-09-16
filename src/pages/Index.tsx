@@ -8,6 +8,9 @@ import { AccessibilityMode } from '@/components/AccessibilityMode';
 import { AIChat, ChatButton } from '@/components/AIChat';
 import { UserTypeSelector } from '@/components/UserTypeSelector';
 import { TimetableDisplay } from '@/components/TimetableDisplay';
+import { VoiceAssistant } from '@/components/VoiceAssistant';
+import { TeacherDashboard } from '@/components/TeacherDashboard';
+import { StudentDashboard } from '@/components/StudentDashboard';
 import astronautImg from '@/assets/astronaut-3d.png';
 import rocketImg from '@/assets/rocket-3d.png';
 import planetImg from '@/assets/planet-3d.png';
@@ -38,7 +41,7 @@ const Index = () => {
   const [showAccessibility, setShowAccessibility] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [showUserSelector, setShowUserSelector] = useState(false);
-  const [showTimetable, setShowTimetable] = useState(false);
+  const [currentView, setCurrentView] = useState<'home' | 'timetable' | 'teacher' | 'student'>('home');
   const [userType, setUserType] = useState<'teacher' | 'student' | null>(null);
 
   const translations = {
@@ -85,10 +88,82 @@ const Index = () => {
   const handleUserLogin = (type: 'teacher' | 'student') => {
     setUserType(type);
     setShowUserSelector(false);
-    setShowTimetable(true);
+    if (type === 'teacher') {
+      setCurrentView('teacher');
+    } else {
+      setCurrentView('student');
+    }
   };
 
-  if (showTimetable && userType) {
+  const handleVoiceCommand = (utterance: string, action: any) => {
+    console.log('Voice command:', utterance, action);
+    
+    switch (action.action) {
+      case 'SHOW_TIMETABLE':
+        setCurrentView('timetable');
+        setUserType('student');
+        break;
+      case 'OPEN_PORTAL':
+        if (action.target === 'teacher') {
+          setCurrentView('teacher');
+          setUserType('teacher');
+        } else {
+          setCurrentView('student');
+          setUserType('student');
+        }
+        break;
+      case 'LOGIN':
+        setShowUserSelector(true);
+        break;
+      case 'SHOW_ACCESSIBILITY':
+        setShowAccessibility(true);
+        break;
+      case 'GENERATE_TIMETABLE':
+        setCurrentView('teacher');
+        setUserType('teacher');
+        break;
+      default:
+        console.log('Unknown voice command:', action);
+    }
+  };
+
+  const handleBackToHome = () => {
+    setCurrentView('home');
+    setUserType(null);
+  };
+
+  // Render different views based on current state
+  if (currentView === 'teacher') {
+    return (
+      <>
+        <TeacherDashboard onBack={handleBackToHome} />
+        <VoiceAssistant onVoiceCommand={handleVoiceCommand} />
+        {!showChat && <ChatButton onClick={() => setShowChat(true)} />}
+        <AIChat 
+          isOpen={showChat} 
+          onClose={() => setShowChat(false)}
+          onMinimize={() => setShowChat(false)}
+        />
+      </>
+    );
+  }
+
+  if (currentView === 'student') {
+    return (
+      <>
+        <StudentDashboard onBack={handleBackToHome} />
+        <VoiceAssistant onVoiceCommand={handleVoiceCommand} />
+        {!showChat && <ChatButton onClick={() => setShowChat(true)} />}
+        <AIChat 
+          isOpen={showChat} 
+          onClose={() => setShowChat(false)}
+          onMinimize={() => setShowChat(false)}
+        />
+      </>
+    );
+  }
+
+  if (currentView === 'timetable' && userType) {
     return (
       <div className="min-h-screen bg-background p-4">
         <div className="max-w-7xl mx-auto">
@@ -96,7 +171,7 @@ const Index = () => {
           <nav className="flex items-center justify-between mb-8">
             <Button 
               variant="ghost" 
-              onClick={() => setShowTimetable(false)}
+              onClick={handleBackToHome}
               className="text-galaksi-white hover:text-galaksi-accent1"
             >
               ← Back to Home
@@ -107,6 +182,7 @@ const Index = () => {
           <TimetableDisplay userType={userType} />
         </div>
         
+        <VoiceAssistant onVoiceCommand={handleVoiceCommand} />
         {!showChat && <ChatButton onClick={() => setShowChat(true)} />}
         <AIChat 
           isOpen={showChat} 
@@ -177,7 +253,7 @@ const Index = () => {
                 </Button>
                 <Button 
                   variant="outline"
-                  onClick={() => handleUserLogin('student')}
+                  onClick={() => setCurrentView('timetable')}
                   className="neumorphic-soft border-galaksi-glass text-galaksi-white px-8 py-3 text-lg hover-lift"
                 >
                   {t.demo}
@@ -449,6 +525,9 @@ const Index = () => {
         </div>
       </footer>
 
+      {/* Voice Assistant */}
+      <VoiceAssistant onVoiceCommand={handleVoiceCommand} />
+
       {/* Modals */}
       <AccessibilityMode 
         isOpen={showAccessibility} 
@@ -457,7 +536,8 @@ const Index = () => {
       
       <UserTypeSelector 
         isOpen={showUserSelector} 
-        onClose={() => setShowUserSelector(false)} 
+        onClose={() => setShowUserSelector(false)}
+        onLogin={handleUserLogin}
       />
 
       {/* Chat */}

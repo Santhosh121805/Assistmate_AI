@@ -15,9 +15,10 @@ import {
 interface UserTypeSelectorProps {
   isOpen: boolean;
   onClose: () => void;
+  onLogin?: (type: 'teacher' | 'student') => void;
 }
 
-export const UserTypeSelector: React.FC<UserTypeSelectorProps> = ({ isOpen, onClose }) => {
+export const UserTypeSelector: React.FC<UserTypeSelectorProps> = ({ isOpen, onClose, onLogin }) => {
   const [selectedType, setSelectedType] = useState<'teacher' | 'student' | null>(null);
   const [formData, setFormData] = useState({
     email: '',
@@ -31,7 +32,12 @@ export const UserTypeSelector: React.FC<UserTypeSelectorProps> = ({ isOpen, onCl
   const handleLogin = () => {
     // Handle authentication logic here
     console.log('Login attempt:', { type: selectedType, ...formData });
-    // Redirect to appropriate dashboard
+    
+    // Call the onLogin callback with the selected type
+    if (selectedType && onLogin) {
+      onLogin(selectedType);
+    }
+    
     onClose();
   };
 
